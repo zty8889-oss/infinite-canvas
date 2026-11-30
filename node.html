@@ -182,16 +182,21 @@
   .nd.upload-node .prov{display:none}
   body.canvas-light .nd .hd .hd-res{color:#7c8590}
 
-  /* ---- 图片节点工具条 ---- */
-  .img-tools{position:absolute;top:37px;left:8px;right:8px;z-index:7;display:flex;align-items:center;gap:3px;
-    padding:3px 4px;border-radius:9px;background:rgba(16,18,23,.82);border:1px solid rgba(255,255,255,.08);
-    backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .14s}
-  .nd:hover .img-tools,.nd.selected .img-tools{opacity:1;pointer-events:auto}
-  .img-tools .img-tool{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px;border:0;border-radius:6px;
-    background:transparent;color:#d7dbe2;font-size:10.5px;cursor:pointer;white-space:nowrap}
-  .img-tools .img-tool:hover{background:rgba(255,255,255,.12);color:#fff}
-  .img-tools .img-tool i{font-style:normal;font-size:11px;color:#8fe9ff}
+  /* ---- 图片节点工具条（紧贴标题栏的第二行） ---- */
+  .img-tools{display:flex;align-items:center;gap:5px;flex:0 0 auto;height:27px;padding:0 7px;
+    background:#121317;border-bottom:1px solid #26282e;overflow:hidden}
+  .img-tools .img-tool{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 8px;border:0;border-radius:6px;
+    background:transparent;color:#d7dbe2;font-size:12px;cursor:pointer;white-space:nowrap}
+  .img-tools .img-tool:hover{background:rgba(255,255,255,.13);color:#fff}
+  .img-tools .img-tool:active{background:rgba(255,255,255,.2)}
+  .img-tools .img-tool i{font-style:normal;font-size:12px;color:#8fe9ff}
   .img-tools .img-tools-spacer{flex:1}
+  body.canvas-light .img-tools{background:#e9eef4;border-bottom-color:#dbe0e6}
+  body.canvas-light .img-tools .img-tool{color:#3d454f}
+  body.canvas-light .img-tools .img-tool:hover{background:rgba(15,23,42,.08);color:#1f242b}
+  body.canvas-light .img-tools .img-tool i{color:#1a7f9c}
+  .nd.has-tools .port{top:calc(58px + (100% - 58px)/2)}
+  .nd.collapsed .img-tools{display:none}
   .img-tool-menu{position:fixed;z-index:160;min-width:160px;padding:6px;border-radius:10px;background:#17181c;
     border:1px solid #34363c;box-shadow:0 18px 44px rgba(0,0,0,.6)}
   .img-tool-menu button{display:block;width:100%;height:30px;padding:0 10px;border:0;border-radius:7px;background:transparent;
@@ -1197,13 +1202,7 @@
   .img-preview .ip-stage.dragging{cursor:grabbing}
   .img-preview .ip-stage img{max-width:92vw;max-height:80vh;transform-origin:center center;
     transition:transform .06s ease-out;user-select:none;-webkit-user-drag:none;border-radius:6px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
-  .nd .ft .prov{margin-left:auto;padding-right:28px}
-  .nd .media-preview-btn{position:absolute;right:10px;bottom:8px;z-index:6;width:24px;height:24px;padding:0;border:1px solid #3a3c43;
-    border-radius:7px;background:rgba(24,26,31,.9);color:#c6cbd3;display:inline-flex;align-items:center;justify-content:center;
-    cursor:pointer;opacity:.9;transition:opacity .12s,background .12s}
-  .nd .media-preview-btn:hover{background:#2b2d33;color:#fff;border-color:#4a4d55;opacity:1}
-  .nd .media-preview-btn svg{width:13px;height:13px}
-  body.canvas-light .nd .media-preview-btn{background:rgba(238,242,247,.95);border-color:#dbe0e6;color:#4a5563}
+  .nd .ft .prov{margin-left:auto;padding-right:12px}
 
   /* ---- 浅色画布（放在最后才盖得住组件样式） ---- */
   body.canvas-light #viewport{background-color:#eef1f5!important;background-image:
@@ -1214,7 +1213,7 @@
   body.canvas-light #edges path.wire-flow{stroke:#5b93ad!important;opacity:.35!important;filter:none!important}
   body.canvas-light .nd-shell{background:#ffffff!important;border-color:#d7dce3!important;
     box-shadow:0 10px 26px rgba(15,23,42,.1)!important}
-  body.canvas-light .nd .media-preview-btn{background:radial-gradient(circle at 50% 44%,#ffffff 0,#f1f4f8 64%)!important}
+  body.canvas-light .nd .preview{background:radial-gradient(circle at 50% 44%,#ffffff 0,#f1f4f8 64%)!important}
   body.canvas-light .nd .preview-empty .media-label{color:#6b7480!important}
   body.canvas-light .nd .preview-empty .media-copy{color:#8a939d!important}
   body.canvas-light .nd .preview-empty .media-glyph{background:#e8edf3!important;color:#9aa4b0!important}
@@ -2358,7 +2357,17 @@ function focusNodeForEditing(n){
    4) 渲染：分组框 / 节点 / 连线
    ========================================================================= */
 function nodeById(i){for(var k=0;k<state.nodes.length;k++)if(state.nodes[k].id===i)return state.nodes[k];return null;}
-function portPos(n,which){return {x:which==="in"?n.x:n.x+n.w,y:n.y+(n.collapsed?16:31+((n.h||300)-31)/2)};}
+var IMG_TOOLS_HEIGHT=27;
+function nodeHasImageTools(n){
+  var output=n&&n.output;if(!output)return false;
+  if(Array.isArray(output.images)&&output.images.length)return true;
+  return output.kind==="image"&&!!(output.url||output.b64);
+}
+function nodeFrameTop(n){return 31+(nodeHasImageTools(n)?IMG_TOOLS_HEIGHT:0);}
+function portPos(n,which){
+  var top=n.collapsed?16:nodeFrameTop(n)+((n.h||300)-nodeFrameTop(n))/2;
+  return {x:which==="in"?n.x:n.x+n.w,y:n.y+top};
+}
 function applyMediaAspect(n){
   var mediaKind=n&&(n.type==="upload"?n.output&&n.output.kind:n.type);
   if(!n||!n.params||(mediaKind!=="image"&&mediaKind!=="video"))return;
@@ -2367,7 +2376,7 @@ function applyMediaAspect(n){
   var aspect=rw/rh,maxEdge=mediaKind==="image"?620:420,frameW,frameH;
   if(aspect>=1){frameW=maxEdge;frameH=Math.round(maxEdge/aspect);}
   else{frameW=Math.round(maxEdge*aspect);frameH=maxEdge;}
-  n.w=frameW;n.h=31+frameH+(mediaKind==="video"?45:0);
+  n.w=frameW;n.h=nodeFrameTop(n)+frameH+(mediaKind==="video"?45:0);
 }
 function groups(){return state.nodes.filter(function(n){return n.type==="group";});}
 function childrenOf(g){return state.nodes.filter(function(o){return o.type!=="group"&&o.id!==g.id&&
@@ -2484,6 +2493,7 @@ function openImagePreview(list,index){
 function nodeImageUrl(node){
   var output=node&&node.output;if(!output)return "";
   if(Array.isArray(output.images)&&output.images.length)output=output.images[0];
+  if(!output||output.kind!=="image")return "";
   return safeMediaUrl(mediaDataUrl(output));
 }
 function loadImageSource(url){
@@ -2506,17 +2516,20 @@ function nextFreeNodePosition(sourceNode){
 function createLinkedImageNode(sourceNode,title,params){
   if(!sourceNode)return null;
   checkpoint();
+  var viewBefore={x:state.view.x,y:state.view.y,s:state.view.s};
   var spot=nextFreeNodePosition(sourceNode);
   var node=addNode("image",spot.x,spot.y,null);
   if(!node)return null;
   node.title=title;
   node.params=Object.assign({},node.params,params||{});
   state.links.push({id:id("l"),from:sourceNode.id,to:node.id});
-  renderAll();save();
+  state.view=viewBefore;
+  renderAll();applyView();save();
   toast("已创建「"+title+"」节点");
   return node;
 }
 function createAssetNodeFromUrl(url,title,x,y,size){
+  var viewBefore={x:state.view.x,y:state.view.y,s:state.view.s};
   var node=addNode("upload",x,y,null,"image");
   if(!node)return null;
   node.title=title;
@@ -2524,10 +2537,11 @@ function createAssetNodeFromUrl(url,title,x,y,size){
   node.status="done";node.log="由图片工具生成";
   if(size&&size.w&&size.h){
     node.w=size.w;node.h=size.h;
-    node.aspectFit=true;node.aspectPending=false;node.aspectKey=url;
+    node.aspectFit=true;node.aspectPending=false;node.aspectKey=url;node.fitKey=url;
     if(size.naturalW&&size.naturalH)node.mediaSize={w:size.naturalW,h:size.naturalH};
   }
-  refresh(node);save();
+  state.view=viewBefore;
+  refresh(node);applyView();save();
   return node;
 }
 function downloadNodeImage(node){
@@ -3169,7 +3183,7 @@ function primaryFieldFor(n){
 function promptGlyph(kind){return kind==="video"?"▶":kind==="audio"?"≋":kind==="image"?"✦":"¶";}
 function nodeEl(n){
   var dt=NODETYPES[n.type]||{label:n.type,icon:"⬛",color:"#64748b",kind:"any"};
-  var c=el("div","nd"+(n.type==="image"?" image-node":"")+(n.type==="upload"?" upload-node":"")+(n.collapsed?" collapsed":"")+(n.params&&n.params._marked?" marked":"")+(n.status==="running"?" running":"")+(selectedIds.indexOf(n.id)>=0?" multi-selected":""));c.dataset.id=n.id;
+  var c=el("div","nd"+(n.type==="image"?" image-node":"")+(n.type==="upload"?" upload-node":"")+(nodeHasImageTools(n)?" has-tools":"")+(n.collapsed?" collapsed":"")+(n.params&&n.params._marked?" marked":"")+(n.status==="running"?" running":"")+(selectedIds.indexOf(n.id)>=0?" multi-selected":""));c.dataset.id=n.id;
   c.style.left=n.x+"px";c.style.top=n.y+"px";
   c.style.width=(n.w||280)+"px";c.style.height=(n.h||300)+"px";
   var hd=el("div","hd");
@@ -3267,24 +3281,6 @@ function nodeEl(n){
   bd.appendChild(preview);shell.appendChild(bd);
 
   var ft=el("div","ft");
-  var footerOutput=n.output||{};
-  if(footerOutput.kind==="image"){
-    var previewList=[];
-    if(Array.isArray(footerOutput.images)&&footerOutput.images.length){
-      footerOutput.images.forEach(function(item,index){var url=safeMediaUrl(mediaDataUrl(item));if(url)previewList.push({url:url,title:(n.title||"图片")+" "+(index+1)});});
-    }else{
-      var previewUrl=safeMediaUrl(mediaDataUrl(footerOutput));
-      if(previewUrl)previewList.push({url:previewUrl,title:n.title||"图片"});
-    }
-    if(previewList.length){
-      var previewBtn=el("button","media-preview-btn");previewBtn.type="button";previewBtn.title="预览图片";
-      previewBtn.setAttribute("aria-label","预览图片");
-      previewBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/><path d="M11 8.5v5M8.5 11h5"/></svg>';
-      previewBtn.addEventListener("pointerdown",function(e){e.stopPropagation();});
-      previewBtn.addEventListener("click",function(e){e.stopPropagation();openImagePreview(previewList,0);});
-      c.appendChild(previewBtn);
-    }
-  }
   var run=el("button","run");run.textContent=n.status==="running"?"…":"▶";
   run.title=n.status==="running"?"节点运行中":"运行此节点";run.setAttribute("aria-label",run.title);
   run.disabled=n.status==="running"||n.type==="upload";
@@ -3394,25 +3390,10 @@ function renderResult(box,n){
     if(images.length>1){var imageGrid=el("div","image-result-grid");images.forEach(function(item,index){var wrap=el("div","image-result-item"),im=el("img");im.src=imageSource(item);im.draggable=false;bindPreview(im,index);wrap.appendChild(im);var label=el("span");label.textContent="图片 "+(index+1);wrap.appendChild(label);imageGrid.appendChild(wrap);});box.appendChild(imageGrid);}
     else if(images[0]){var im=el("img");im.src=imageSource(images[0]);im.draggable=false;bindPreview(im,0);box.appendChild(im);}
     if(n.type==="upload"&&o.kind==="image"){
-      var measured=box.querySelector("img");
-      if(measured){
-        var applyResolution=function(){
-          if(!measured.naturalWidth||!measured.naturalHeight)return;
-          n.mediaSize={w:measured.naturalWidth,h:measured.naturalHeight};
-          var nodeBox=box.closest(".nd");
-          var resText=nodeBox&&nodeBox.querySelector(".hd-res");
-          if(resText)resText.textContent=n.mediaSize.w+" × "+n.mediaSize.h;
-          else setTimeout(function(){refresh(n);},0);
-          var frameRatio=(n.w||1)/Math.max(1,(n.h||1)-31);
-          var imageRatio=n.mediaSize.w/n.mediaSize.h;
-          if(Math.abs(frameRatio-imageRatio)>0.03&&!n.refitting){
-            n.refitting=true;
-            fitNodeToMedia(n);
-            setTimeout(function(){n.refitting=false;},800);
-          }
-        };
-        if(measured.complete)applyResolution();else measured.addEventListener("load",applyResolution);
-      }
+      var nodeBox=box.closest(".nd");
+      var resText=nodeBox&&nodeBox.querySelector(".hd-res");
+      if(resText&&n.mediaSize&&n.mediaSize.w)resText.textContent=n.mediaSize.w+" × "+n.mediaSize.h;
+      ensureNodeMediaFit(n);
     }
   }
   else if(o.kind==="video"){
@@ -4715,36 +4696,63 @@ function openAssetPicker(items,onPick){
     },true);
   },0);
 }
+function mediaSizeOf(n,url){
+  return new Promise(function(resolve){
+    if(!url)return resolve(null);
+    var kind=(n.output||{}).kind;
+    if(kind==="video"){
+      var video=document.createElement("video");video.preload="metadata";
+      video.onloadedmetadata=function(){resolve({w:video.videoWidth,h:video.videoHeight});};
+      video.onerror=function(){resolve(null);};
+      video.src=url;
+    }else{
+      var image=new Image();
+      image.onload=function(){resolve({w:image.width,h:image.height});};
+      image.onerror=function(){resolve(null);};
+      image.src=url;
+    }
+  });
+}
+function applyMediaFit(n,size){
+  if(!n||!size||!size.w||!size.h)return false;
+  var kind=(n.output||{}).kind;
+  var maxWidth=kind==="video"?420:620,maxHeight=kind==="video"?340:460;
+  var ratio=size.w/size.h;
+  var frameWidth=maxWidth,frameHeight=Math.round(maxWidth/ratio);
+  if(frameHeight>maxHeight){frameHeight=maxHeight;frameWidth=Math.round(maxHeight*ratio);}
+  var targetWidth=Math.max(160,frameWidth);
+  var targetHeight=nodeFrameTop(n)+frameHeight+(kind==="video"?45:0);
+  n.mediaSize={w:size.w,h:size.h};
+  var changed=Math.abs((n.w||0)-targetWidth)>1||Math.abs((n.h||0)-targetHeight)>1;
+  n.w=targetWidth;n.h=targetHeight;
+  n.aspectFit=true;n.aspectPending=false;
+  return changed;
+}
+function updateNodeResLabel(n){
+  var box=nodesEl.querySelector('[data-id="'+n.id+'"] .hd-res');
+  if(box&&n.mediaSize&&n.mediaSize.w)box.textContent=n.mediaSize.w+" × "+n.mediaSize.h;
+}
 function fitNodeToMedia(n){
-  var output=n&&n.output;
-  if(!n||!output)return;
-  var kind=output.kind;
+  if(!n||!n.output)return;
+  var kind=n.output.kind;
   if(kind!=="image"&&kind!=="video")return;
-  var source=safeMediaUrl(mediaDataUrl(output));
-  if(!source){n.aspectPending=false;return;}
-  function applySize(width,height){
-    if(!width||!height)return;
-    var maxWidth=kind==="video"?420:620,maxHeight=kind==="video"?340:460;
-    var ratio=width/height;
-    var frameWidth=maxWidth,frameHeight=Math.round(maxWidth/ratio);
-    if(frameHeight>maxHeight){frameHeight=maxHeight;frameWidth=Math.round(maxHeight*ratio);}
-    n.w=Math.max(160,frameWidth);
-    n.h=31+frameHeight+(kind==="video"?45:0);
-    n.aspectFit=true;n.aspectPending=false;
-    refresh(n);saveSoon();
-  }
-  if(kind==="image"){
-    var image=new Image();
-    image.onload=function(){applySize(image.width,image.height);};
-    image.onerror=function(){n.aspectPending=false;};
-    image.src=source;
-  }else{
-    var video=document.createElement("video");
-    video.preload="metadata";
-    video.onloadedmetadata=function(){applySize(video.videoWidth,video.videoHeight);};
-    video.onerror=function(){n.aspectPending=false;};
-    video.src=source;
-  }
+  var url=safeMediaUrl(mediaDataUrl(n.output));
+  if(!url)return;
+  n.fitKey=url;n.aspectPending=true;
+  mediaSizeOf(n,url).then(function(size){
+    if(!size){n.aspectPending=false;return;}
+    if(applyMediaFit(n,size)){refresh(n);saveSoon();}
+    else updateNodeResLabel(n);
+  });
+}
+function ensureNodeMediaFit(n){
+  if(!n||!n.output)return;
+  var kind=n.output.kind;
+  if(kind!=="image"&&kind!=="video")return;
+  var url=safeMediaUrl(mediaDataUrl(n.output));
+  if(!url)return;
+  if(n.fitKey===url)return;
+  fitNodeToMedia(n);
 }
 function pickFromAssetLibrary(n){
   var wanted=uploadKindFor(n)||"";
@@ -6209,7 +6217,7 @@ loadPresetStore();
 /* =========================================================================
    11.6) 画布列表 / 设置 / 帮助（v4.5）
    ========================================================================= */
-var APP_VERSION="1.4.2";
+var APP_VERSION="1.4.3";
 var CANVAS_LIST_KEY="ic-canvases-v1";
 var canvasBook={current:"",items:[]};
 var canvasDiskTimer=0;
@@ -7200,8 +7208,8 @@ function openHelp(){
     '<li>双击空白处或按 <kbd>/</kbd> 打开节点菜单；右键画布可上传素材、添加节点、撤销重做、复制粘贴。</li>'+
     '<li>从节点右侧圆点拖出连线，松手落在目标节点任意位置即可连接；落在空白处会弹出节点菜单并自动连线。</li>'+
     '<li>选中节点后下方出现编辑器，可填写提示词与参数；节点标题栏的 ↻ 用来刷新节点里的图片/视频，🗑 删除节点。</li>'+
-    '<li>图片节点与图像生成节点：双击图片可放大预览，滚轮缩放、按住拖动平移，Esc 或点击图片外关闭；节点右下角的放大镜按钮效果相同。</li>'+
-    '<li>图片节点悬停后顶部出现工具条：<b>高清</b>（新建一个 AI 高清修复节点）、<b>多角度</b>（自定义/鱼眼/倾斜/俯拍/仰拍/全景/背面，可调水平环绕、垂直俯仰、景别并生成）、<b>宫格</b>（4/9/16/25 宫格或 1×1~5×5 自定义切分）、<b>全景</b>（生成或预览 720°/360°）、<b>标注</b>（手绘后保存为节点）、<b>下载</b>、<b>预览</b>。</li>'+
+    '<li>图片节点与图像生成节点：双击图片可放大预览，滚轮缩放、按住拖动平移，Esc 或点击图片外关闭。</li>'+
+    '<li>图片节点的工具条固定在标题栏下方：<b>高清</b>（新建一个 AI 高清修复节点）、<b>多角度</b>（自定义/鱼眼/倾斜/俯拍/仰拍/全景/背面，可调水平环绕、垂直俯仰、景别并生成）、<b>宫格</b>（4/9/16/25 宫格或 1×1~5×5 自定义切分）、<b>全景</b>（生成或预览 720°/360°）、<b>标注</b>（手绘后保存为节点）、<b>下载</b>、<b>预览</b>。</li>'+
     '<li>滚轮上下平移，<kbd>Ctrl</kbd> + 滚轮缩放，<kbd>Shift</kbd> + 滚轮横向平移。</li>'+
     '<li>双击一条连线可直接删除；按住 <kbd>Y</kbd> 鼠标变成剪刀，按住左键划过连线可批量切断，松开结束。</li>'+
     '<li>按 <kbd>J</kbd> 进入连线模式：在节点任意位置按下并拖到目标节点即可连线；框选多个节点后，从其中任意一个拖出会把这些节点一起连到目标。</li></ul>'+
@@ -7413,7 +7421,7 @@ updateCanvasLabel();
    并给出自描述清单便于 Agent 发现能力。所有写操作都经过 checkpoint()，
    外部改动同样可以 Ctrl+Z 撤销；每次写入会派发 infinitecanvas:change 事件。
    ========================================================================= */
-var canvasApiVersion="1.4.2";
+var canvasApiVersion="1.4.3";
 function canvasNodeSummary(n){
   return {id:n.id,type:n.type,title:n.title||"",x:Math.round(n.x),y:Math.round(n.y),w:Math.round(n.w||0),h:Math.round(n.h||0),status:n.status||"idle",provider:n.provider||"",model:n.model||""};
 }

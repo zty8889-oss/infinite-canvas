@@ -181,6 +181,59 @@
   .nd .hd .hd-res{flex:0 0 auto;font-size:10.5px;font-weight:400;color:#8d939c;letter-spacing:.02em}
   .nd.upload-node .prov{display:none}
   body.canvas-light .nd .hd .hd-res{color:#7c8590}
+
+  /* ---- 图片节点工具条 ---- */
+  .img-tools{position:absolute;top:37px;left:8px;right:8px;z-index:7;display:flex;align-items:center;gap:3px;
+    padding:3px 4px;border-radius:9px;background:rgba(16,18,23,.82);border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .14s}
+  .nd:hover .img-tools,.nd.selected .img-tools{opacity:1;pointer-events:auto}
+  .img-tools .img-tool{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px;border:0;border-radius:6px;
+    background:transparent;color:#d7dbe2;font-size:10.5px;cursor:pointer;white-space:nowrap}
+  .img-tools .img-tool:hover{background:rgba(255,255,255,.12);color:#fff}
+  .img-tools .img-tool i{font-style:normal;font-size:11px;color:#8fe9ff}
+  .img-tools .img-tools-spacer{flex:1}
+  .img-tool-menu{position:fixed;z-index:160;min-width:160px;padding:6px;border-radius:10px;background:#17181c;
+    border:1px solid #34363c;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  .img-tool-menu button{display:block;width:100%;height:30px;padding:0 10px;border:0;border-radius:7px;background:transparent;
+    color:#d5d8de;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap}
+  .img-tool-menu button:hover{background:#24262c;color:#fff}
+  .angle-layer,.annotate-layer{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;
+    background:rgba(6,8,12,.72);backdrop-filter:blur(4px)}
+  .angle-box{width:min(680px,94vw);padding:16px 18px 14px;border-radius:16px;background:#17181c;border:1px solid #303238;
+    box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .angle-head{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#eef0f4;margin-bottom:12px}
+  .angle-head button{width:26px;height:26px;border:1px solid #34363c;border-radius:7px;background:#1c1e23;color:#aeb2bc;font-size:15px;cursor:pointer}
+  .angle-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .angle-presets button{height:28px;padding:0 12px;border:1px solid #2f3137;border-radius:7px;background:#1b1c21;
+    color:#aeb2bc;font-size:12px;cursor:pointer}
+  .angle-presets button.on{background:#2a2c33;border-color:#4a4d55;color:#fff}
+  .angle-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+  .angle-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    background:#101216;border:1px solid #26282e;border-radius:12px;padding:10px}
+  .angle-hint{font-size:10.5px;color:#6f747c}
+  .angle-controls{display:flex;flex-direction:column;gap:12px}
+  .angle-controls label{display:grid;grid-template-columns:70px minmax(0,1fr) 54px;align-items:center;gap:10px;
+    font-size:12px;color:#aeb2bc}
+  .angle-controls input[type="range"]{width:100%;accent-color:#2c9cb8}
+  .angle-controls b{font-weight:500;color:#e6e7ea;text-align:right;font-size:12px}
+  .angle-controls .angle-prompt-toggle{grid-template-columns:70px auto;justify-content:start}
+  .angle-controls .angle-prompt-toggle input{width:16px;height:16px;accent-color:#2c9cb8}
+  .angle-controls textarea{width:100%;min-height:64px;padding:8px 10px;border:1px solid #303238;border-radius:9px;
+    background:#101216;color:#e6e7ea;font-size:12px;line-height:1.6;resize:vertical;outline:none;box-sizing:border-box}
+  .angle-foot{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .angle-foot span{flex:1}
+  .angle-foot button{height:32px;padding:0 14px;border:1px solid #34363c;border-radius:9px;background:#1b1c21;
+    color:#c3c7cf;font-size:12.5px;cursor:pointer}
+  .angle-foot button.primary{border-color:#2c9cb8;background:#147d98;color:#fff}
+  .annotate-box{width:min(960px,94vw);padding:14px;border-radius:16px;background:#17181c;border:1px solid #303238;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px}
+  .annotate-bar{display:flex;align-items:center;gap:10px;font-size:13px;color:#eef0f4}
+  .annotate-bar .annotate-tip{font-size:11px;color:#7f8792;flex:1}
+  .annotate-bar button{height:30px;padding:0 12px;border:1px solid #34363c;border-radius:8px;background:#1b1c21;
+    color:#c3c7cf;font-size:12px;cursor:pointer}
+  .annotate-bar button.primary{border-color:#2c9cb8;background:#147d98;color:#fff}
+  .annotate-canvas{max-width:100%;max-height:72vh;align-self:center;border-radius:10px;background:#0d0e10;
+    cursor:crosshair;touch-action:none}
   .nd .hd .st{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55);flex:0 0 auto}
   .nd .hd .st.run{background:#fde047;animation:blink 1s infinite}
   .nd .hd .st.done{background:#4ade80}
@@ -583,6 +636,7 @@
   .nd.image-node .image-reference-tag{position:absolute;left:12px;top:12px;padding:4px 8px;border:1px solid #44464c;
     border-radius:6px;background:rgba(10,11,14,.76);color:#d8d9dc;font-size:10px}
   .nd.image-node .ft{display:none}
+  .nd.upload-node .ft{display:none}
   .nd .image-result-grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
     overflow:auto;padding:7px;align-content:start}
   .nd .image-result-item{position:relative;min-width:0;aspect-ratio:var(--media-aspect,16/9);overflow:hidden;border:1px solid #303238;border-radius:7px;background:#0b0c0f}
@@ -2426,6 +2480,302 @@ function openImagePreview(list,index){
   imagePreviewEl.querySelector("img").src=current.url;
   applyPreviewTransform();
 }
+/* ---- 图片节点工具条（高清 / 多角度 / 宫格 / 全景 / 标注 / 下载 / 预览） ---- */
+function nodeImageUrl(node){
+  var output=node&&node.output;if(!output)return "";
+  if(Array.isArray(output.images)&&output.images.length)output=output.images[0];
+  return safeMediaUrl(mediaDataUrl(output));
+}
+function loadImageSource(url){
+  return new Promise(function(resolve,reject){
+    if(!url)return reject(new Error("没有可用的图片"));
+    var image=new Image();image.crossOrigin="anonymous";
+    image.onload=function(){resolve(image);};
+    image.onerror=function(){reject(new Error("图片加载失败"));};
+    image.src=url;
+  });
+}
+function nextFreeNodePosition(sourceNode){
+  var x=Math.round(sourceNode.x+(sourceNode.w||420)+90),y=Math.round(sourceNode.y);
+  var attempts=0;
+  while(attempts<40&&state.nodes.some(function(existing){
+    return Math.abs((existing.x||0)-x)<70&&Math.abs((existing.y||0)-y)<90;
+  })){y+=130;attempts++;}
+  return {x:x,y:y};
+}
+function createLinkedImageNode(sourceNode,title,params){
+  if(!sourceNode)return null;
+  checkpoint();
+  var spot=nextFreeNodePosition(sourceNode);
+  var node=addNode("image",spot.x,spot.y,null);
+  if(!node)return null;
+  node.title=title;
+  node.params=Object.assign({},node.params,params||{});
+  state.links.push({id:id("l"),from:sourceNode.id,to:node.id});
+  renderAll();save();
+  toast("已创建「"+title+"」节点");
+  return node;
+}
+function createAssetNodeFromUrl(url,title,x,y,size){
+  var node=addNode("upload",x,y,null,"image");
+  if(!node)return null;
+  node.title=title;
+  node.output={kind:"image",url:url,name:title};
+  node.status="done";node.log="由图片工具生成";
+  if(size&&size.w&&size.h){
+    node.w=size.w;node.h=size.h;
+    node.aspectFit=true;node.aspectPending=false;node.aspectKey=url;
+    if(size.naturalW&&size.naturalH)node.mediaSize={w:size.naturalW,h:size.naturalH};
+  }
+  refresh(node);save();
+  return node;
+}
+function downloadNodeImage(node){
+  var url=nodeImageUrl(node);
+  if(!url){toast("没有可下载的图片");return;}
+  var base=String(node.title||"image").replace(/\.[^.]+$/,"");
+  var link=document.createElement("a");
+  link.href=url;link.download=base+".png";
+  document.body.appendChild(link);link.click();link.remove();
+  toast("已开始下载");
+}
+function startImageHd(node){
+  var size=node.mediaSize;
+  var ratio="16:9";
+  if(size&&size.w&&size.h){var r=size.w/size.h;ratio=r>1.2?"16:9":r<0.83?"9:16":"1:1";}
+  createLinkedImageNode(node,"高清修复",{
+    prompt:"在保持原图构图、人物与细节完全一致的前提下做高清修复与放大：去除噪点与模糊，恢复皮肤与材质纹理，边缘干净，输出高分辨率成片",
+    ratio:ratio,resolution:"4K",quality:"max",count:1,style:"auto",palette:"auto",composition:"auto",camera:"auto",background:"auto"
+  });
+}
+function closeImageToolMenus(){
+  document.querySelectorAll(".img-tool-menu").forEach(function(menu){menu.remove();});
+}
+function positionImageToolMenu(menu,anchor){
+  document.body.appendChild(menu);
+  var rect=anchor.getBoundingClientRect(),box=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(innerWidth-box.width-8,rect.left))+"px";
+  menu.style.top=Math.max(8,Math.min(innerHeight-box.height-8,rect.bottom+6))+"px";
+}
+function openGridMenu(anchor,node){
+  closeImageToolMenus();
+  var menu=el("div","img-tool-menu");
+  [[2,2,"4 宫格（2×2）"],[3,3,"9 宫格（3×3）"],[4,4,"16 宫格（4×4）"],[5,5,"25 宫格（5×5）"]].forEach(function(item){
+    var button=el("button");button.type="button";button.textContent=item[2];
+    button.addEventListener("click",function(){menu.remove();splitImageToGrid(node,item[0],item[1]);});
+    menu.appendChild(button);
+  });
+  var custom=el("button");custom.type="button";custom.textContent="自定义…";
+  custom.addEventListener("click",function(){menu.remove();openGridCustom(node);});
+  menu.appendChild(custom);
+  positionImageToolMenu(menu,anchor);
+}
+async function openGridCustom(node){
+  var cols=Number(await askText("自定义宫格 · 列数（1-5）","3"));
+  if(!cols)return;
+  var rows=Number(await askText("自定义宫格 · 行数（1-5）","3"));
+  if(!rows)return;
+  splitImageToGrid(node,Math.max(1,Math.min(5,Math.round(cols))),Math.max(1,Math.min(5,Math.round(rows))));
+}
+async function splitImageToGrid(node,cols,rows){
+  var url=nodeImageUrl(node);
+  if(!url){toast("没有可切分的图片");return;}
+  var image;
+  try{image=await loadImageSource(url);}catch(error){toast(error.message||"图片读取失败");return;}
+  checkpoint();
+  var cellWidth=Math.floor(image.width/cols),cellHeight=Math.floor(image.height/rows);
+  if(cellWidth<1||cellHeight<1){toast("图片太小，无法切分");return;}
+  var startSpot=nextFreeNodePosition(node),baseX=startSpot.x,baseY=startSpot.y;
+  var displayWidth=Math.max(96,Math.min(220,cellWidth));
+  var displayScale=displayWidth/cellWidth;
+  var displayHeight=Math.round(cellHeight*displayScale);
+  var nodeWidth=displayWidth,nodeHeight=31+displayHeight;
+  var stepX=nodeWidth+46,stepY=nodeHeight+40;
+  var created=0;
+  for(var row=0;row<rows;row++){
+    for(var col=0;col<cols;col++){
+      var canvas=document.createElement("canvas");
+      canvas.width=cellWidth;canvas.height=cellHeight;
+      canvas.getContext("2d").drawImage(image,col*cellWidth,row*cellHeight,cellWidth,cellHeight,0,0,cellWidth,cellHeight);
+      var title=String(node.title||"图片").replace(/\.[^.]+$/,"")+"-"+(row*cols+col+1);
+      createAssetNodeFromUrl(canvas.toDataURL("image/png"),title,baseX+col*stepX,baseY+row*stepY,
+        {w:nodeWidth,h:nodeHeight,naturalW:cellWidth,naturalH:cellHeight});
+      created++;
+    }
+  }
+  renderAll();fitView();save();
+  toast("已切分为 "+created+" 张");
+}
+function generatePanorama(node,degrees){
+  createLinkedImageNode(node,degrees+"° 全景图",{
+    prompt:"生成 "+degrees+" 度全景图，等距柱状投影（equirectangular），2:1 画幅，地平线保持水平，左右可无缝环绕浏览，细节清晰",
+    ratio:"2:1",resolution:"2K",quality:"high",count:1,style:"auto",palette:"auto",composition:"auto",camera:"auto",background:"auto"
+  });
+}
+function openPanoramaMenu(anchor,node){
+  closeImageToolMenus();
+  var menu=el("div","img-tool-menu");
+  [["生成 720° 全景图",function(){generatePanorama(node,720);}],
+   ["生成 360° 环绕图",function(){generatePanorama(node,360);}],
+   ["预览 720° 全景图",function(){var url=nodeImageUrl(node);if(url)openImagePreview([{url:url,title:"720° 全景预览"}],0);}],
+   ["预览 360° 环绕图",function(){var url=nodeImageUrl(node);if(url)openImagePreview([{url:url,title:"360° 环绕预览"}],0);}]].forEach(function(item){
+    var button=el("button");button.type="button";button.textContent=item[0];
+    button.addEventListener("click",function(){menu.remove();item[1]();});
+    menu.appendChild(button);
+  });
+  positionImageToolMenu(menu,anchor);
+}
+function openImageAnnotator(node){
+  var url=nodeImageUrl(node);
+  if(!url){toast("没有可标注的图片");return;}
+  loadImageSource(url).then(function(image){
+    var scale=Math.min(1,900/Math.max(image.width,image.height));
+    var width=Math.max(120,Math.round(image.width*scale)),height=Math.max(120,Math.round(image.height*scale));
+    var layer=el("div","annotate-layer");
+    layer.innerHTML='<div class="annotate-box"><div class="annotate-bar"><span>标注图片</span><span class="annotate-tip">按住鼠标绘制标注</span>'+
+      '<button type="button" data-act="clear">清除</button><button type="button" data-act="cancel">取消</button>'+
+      '<button type="button" class="primary" data-act="save">保存为节点</button></div><canvas class="annotate-canvas"></canvas></div>';
+    document.body.appendChild(layer);
+    var canvas=layer.querySelector("canvas");
+    canvas.width=width;canvas.height=height;
+    var ctx=canvas.getContext("2d");
+    ctx.drawImage(image,0,0,width,height);
+    var drawing=false,lastPoint=null;
+    canvas.addEventListener("pointerdown",function(event){
+      drawing=true;lastPoint={x:event.offsetX,y:event.offsetY};
+      try{canvas.setPointerCapture(event.pointerId);}catch(_){}
+    });
+    canvas.addEventListener("pointermove",function(event){
+      if(!drawing||!lastPoint)return;
+      ctx.strokeStyle="#ff4d5e";ctx.lineWidth=Math.max(3,4*scale);ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineTo(event.offsetX,event.offsetY);ctx.stroke();
+      lastPoint={x:event.offsetX,y:event.offsetY};
+    });
+    function stopDraw(){drawing=false;lastPoint=null;}
+    canvas.addEventListener("pointerup",stopDraw);
+    canvas.addEventListener("pointercancel",stopDraw);
+    layer.querySelector('[data-act="clear"]').addEventListener("click",function(){ctx.clearRect(0,0,width,height);ctx.drawImage(image,0,0,width,height);});
+    layer.querySelector('[data-act="cancel"]').addEventListener("click",function(){layer.remove();});
+    layer.addEventListener("click",function(event){if(event.target===layer)layer.remove();});
+    layer.querySelector('[data-act="save"]').addEventListener("click",function(){
+      var data=canvas.toDataURL("image/png");
+      layer.remove();
+      var spot=nextFreeNodePosition(node),x=spot.x,y=spot.y+60;
+      createAssetNodeFromUrl(data,String(node.title||"图片").replace(/\.[^.]+$/,"")+"-标注",x,y);
+      renderAll();fitView();save();
+      toast("已保存标注图");
+    });
+  }).catch(function(error){toast(error.message||"无法打开标注");});
+}
+var ANGLE_PRESETS=[
+  {id:"custom",label:"自定义",h:0,v:30,scale:2,prompt:"",promptOn:true},
+  {id:"fisheye",label:"鱼眼视角",h:0,v:30,scale:2,prompt:"鱼眼视角，广角镜头，边缘带有鱼眼畸变效果",promptOn:true},
+  {id:"tilt",label:"倾斜视角",h:45,v:-30,scale:2,prompt:"dutch angle, tilted frame",promptOn:true},
+  {id:"top",label:"正面俯拍",h:0,v:60,scale:2,prompt:"",promptOn:false},
+  {id:"up",label:"正面仰拍",h:0,v:-30,scale:2,prompt:"",promptOn:false},
+  {id:"pano",label:"全景俯拍",h:45,v:30,scale:3,prompt:"",promptOn:false},
+  {id:"back",label:"背面视角",h:180,v:0,scale:2,prompt:"",promptOn:false}
+];
+function openAngleEditor(node){
+  var angle={h:0,v:30,scale:2,preset:"fisheye",prompt:ANGLE_PRESETS[1].prompt,promptOn:true};
+  var layer=el("div","angle-layer");
+  layer.innerHTML='<div class="angle-box">'+
+    '<div class="angle-head"><span>多角度编辑器</span><button type="button" data-act="close" aria-label="关闭">×</button></div>'+
+    '<div class="angle-presets"></div>'+
+    '<div class="angle-body"><div class="angle-stage"><canvas width="240" height="240"></canvas><span class="angle-hint">拖动滑杆或点击预设</span></div>'+
+    '<div class="angle-controls">'+
+      '<label>水平环绕<input type="range" min="-180" max="180" step="5" data-key="h"><b data-val="h">0°</b></label>'+
+      '<label>垂直俯仰<input type="range" min="-90" max="90" step="5" data-key="v"><b data-val="v">0°</b></label>'+
+      '<label>景别缩放<input type="range" min="1" max="3" step="1" data-key="scale"><b data-val="scale">中景</b></label>'+
+      '<label class="angle-prompt-toggle">提示词<input type="checkbox" data-key="promptOn"></label>'+
+      '<textarea data-key="prompt" placeholder="可补充角度描述"></textarea>'+
+    '</div></div>'+
+    '<div class="angle-foot"><button type="button" data-act="reset">重置参数</button><span></span><button type="button" class="primary" data-act="generate">生成</button></div>'+
+    '</div>';
+  document.body.appendChild(layer);
+  var presetsEl=layer.querySelector(".angle-presets");
+  ANGLE_PRESETS.forEach(function(preset){
+    var button=el("button");button.type="button";button.dataset.preset=preset.id;button.textContent=preset.label;
+    button.addEventListener("click",function(){
+      angle.h=preset.h;angle.v=preset.v;angle.scale=preset.scale;angle.preset=preset.id;
+      angle.prompt=preset.prompt;angle.promptOn=preset.promptOn;
+      syncAngleUI();
+    });
+    presetsEl.appendChild(button);
+  });
+  var canvas=layer.querySelector("canvas");
+  function scaleLabel(value){return value===1?"特写":value===3?"全景":"中景";}
+  function drawSphere(){
+    var ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,radius=w*0.36;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="rgba(150,170,190,.35)";ctx.lineWidth=1;
+    for(var i=1;i<=4;i++){
+      var r=radius*i/4;
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+    }
+    for(var lon=-60;lon<=60;lon+=30){
+      var rx=radius*Math.cos(lon*Math.PI/180);
+      ctx.beginPath();ctx.ellipse(cx,cy,Math.abs(rx)||1,radius,0,0,Math.PI*2);ctx.stroke();
+    }
+    for(var lat=-60;lat<=60;lat+=30){
+      var ry=radius*Math.sin(lat*Math.PI/180);
+      ctx.beginPath();ctx.ellipse(cx,cy,radius,Math.abs(ry)||1,0,0,Math.PI*2);ctx.stroke();
+    }
+    var hRad=(angle.h||0)*Math.PI/180,vRad=(angle.v||0)*Math.PI/180;
+    var camX=cx+Math.cos(vRad)*Math.sin(hRad)*radius*0.86;
+    var camY=cy-Math.sin(vRad)*radius*0.86;
+    ctx.fillStyle="#5fd8ff";ctx.beginPath();ctx.arc(camX,camY,7,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="rgba(95,216,255,.6)";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(camX,camY);ctx.stroke();
+    var plane=Math.max(24,72-(angle.scale-1)*18);
+    ctx.save();ctx.translate(cx,cy);ctx.fillStyle="rgba(255,255,255,.16)";
+    ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.5;
+    ctx.fillRect(-plane/2,-plane/2,plane,plane);ctx.strokeRect(-plane/2,-plane/2,plane,plane);ctx.restore();
+  }
+  function syncAngleUI(){
+    layer.querySelectorAll(".angle-presets button").forEach(function(button){button.classList.toggle("on",button.dataset.preset===angle.preset);});
+    ["h","v","scale"].forEach(function(key){
+      var input=layer.querySelector('[data-key="'+key+'"]');
+      if(input)input.value=angle[key];
+      var label=layer.querySelector('[data-val="'+key+'"]');
+      if(label)label.textContent=key==="scale"?scaleLabel(angle.scale):angle[key]+"°";
+    });
+    layer.querySelector('[data-key="promptOn"]').checked=!!angle.promptOn;
+    layer.querySelector('[data-key="prompt"]').value=angle.prompt||"";
+    drawSphere();
+  }
+  layer.querySelectorAll('input[type="range"]').forEach(function(input){
+    input.addEventListener("input",function(){
+      var key=input.dataset.key;
+      angle[key]=Number(input.value);
+      angle.preset="custom";
+      syncAngleUI();
+    });
+  });
+  layer.querySelector('[data-key="promptOn"]').addEventListener("change",function(event){angle.promptOn=event.target.checked;});
+  layer.querySelector('[data-key="prompt"]').addEventListener("input",function(event){angle.prompt=event.target.value;});
+  layer.querySelector('[data-act="close"]').addEventListener("click",function(){layer.remove();});
+  layer.addEventListener("click",function(event){if(event.target===layer)layer.remove();});
+  layer.querySelector('[data-act="reset"]').addEventListener("click",function(){
+    var fisheye=ANGLE_PRESETS[1];
+    angle.h=fisheye.h;angle.v=fisheye.v;angle.scale=fisheye.scale;angle.preset=fisheye.id;
+    angle.prompt=fisheye.prompt;angle.promptOn=fisheye.promptOn;
+    syncAngleUI();
+  });
+  layer.querySelector('[data-act="generate"]').addEventListener("click",function(){
+    var parts=[];
+    if(angle.promptOn&&String(angle.prompt||"").trim())parts.push(String(angle.prompt).trim());
+    parts.push("同一主体与服装保持不变，水平环绕 "+angle.h+"°，垂直俯仰 "+angle.v+"°，景别："+scaleLabel(angle.scale));
+    createLinkedImageNode(node,"多角度 · "+scaleLabel(angle.scale),{
+      prompt:parts.join("；"),ratio:"1:1",resolution:"2K",quality:"high",count:1,
+      style:"auto",palette:"auto",composition:"auto",camera:"auto",background:"auto"
+    });
+    layer.remove();
+  });
+  syncAngleUI();
+}
+function closeAngleEditor(){var layer=document.querySelector(".angle-layer");if(layer)layer.remove();}
+function openImageToolsMenu(){}
 function openImageSettings(anchor,n,onChange){
   if(!imageSettingsPopover){
     imageSettingsPopover=el("div","ie-image-popover");imageSettingsPopover.style.position="fixed";imageSettingsPopover.hidden=true;
@@ -2859,6 +3209,27 @@ function nodeEl(n){
   if(previewKind==="image"||previewKind==="video"){var mediaRatio=String(n.params&&n.params.ratio||"16:9");if(mediaRatio==="adaptive")mediaRatio="16:9";preview.style.setProperty("--media-aspect",mediaRatio.replace(":"," / "));}
   if(n.output){
     var res=el("div","res");renderResult(res,n);preview.appendChild(res);
+  var toolbarImageUrl=nodeImageUrl(n);
+  if(toolbarImageUrl){
+    var tools=el("div","img-tools");
+    function addImageTool(label,icon,title,handler){
+      var button=el("button","img-tool");button.type="button";button.title=title||label;
+      button.innerHTML='<i>'+icon+'</i><span>'+label+'</span>';
+      button.addEventListener("pointerdown",function(e){e.stopPropagation();});
+      button.addEventListener("click",function(e){e.stopPropagation();handler(button);});
+      tools.appendChild(button);
+      return button;
+    }
+    addImageTool("高清","✧","AI 高清修复并放大",function(){startImageHd(n);});
+    addImageTool("多角度","◈","多角度编辑器",function(){openAngleEditor(n);});
+    addImageTool("宫格","▦","宫格切分",function(button){openGridMenu(button,n);});
+    addImageTool("全景","◐","全景图",function(button){openPanoramaMenu(button,n);});
+    tools.appendChild(el("span","img-tools-spacer"));
+    addImageTool("标注","✎","在图片上标注",function(){openImageAnnotator(n);});
+    addImageTool("下载","⤓","下载图片",function(){downloadNodeImage(n);});
+    addImageTool("预览","⤢","放大预览",function(){var url=nodeImageUrl(n);if(url)openImagePreview([{url:url,title:n.title||"图片"}],0);});
+    c.appendChild(tools);
+  }
     var sum=el("div","sum");sum.textContent=summary(n);preview.appendChild(sum);
   }else{
     var empty=el("div","preview-empty");
@@ -3032,6 +3403,13 @@ function renderResult(box,n){
           var resText=nodeBox&&nodeBox.querySelector(".hd-res");
           if(resText)resText.textContent=n.mediaSize.w+" × "+n.mediaSize.h;
           else setTimeout(function(){refresh(n);},0);
+          var frameRatio=(n.w||1)/Math.max(1,(n.h||1)-31);
+          var imageRatio=n.mediaSize.w/n.mediaSize.h;
+          if(Math.abs(frameRatio-imageRatio)>0.03&&!n.refitting){
+            n.refitting=true;
+            fitNodeToMedia(n);
+            setTimeout(function(){n.refitting=false;},800);
+          }
         };
         if(measured.complete)applyResolution();else measured.addEventListener("load",applyResolution);
       }
@@ -5831,7 +6209,7 @@ loadPresetStore();
 /* =========================================================================
    11.6) 画布列表 / 设置 / 帮助（v4.5）
    ========================================================================= */
-var APP_VERSION="1.4.1";
+var APP_VERSION="1.4.2";
 var CANVAS_LIST_KEY="ic-canvases-v1";
 var canvasBook={current:"",items:[]};
 var canvasDiskTimer=0;
@@ -6822,7 +7200,8 @@ function openHelp(){
     '<li>双击空白处或按 <kbd>/</kbd> 打开节点菜单；右键画布可上传素材、添加节点、撤销重做、复制粘贴。</li>'+
     '<li>从节点右侧圆点拖出连线，松手落在目标节点任意位置即可连接；落在空白处会弹出节点菜单并自动连线。</li>'+
     '<li>选中节点后下方出现编辑器，可填写提示词与参数；节点标题栏的 ↻ 用来刷新节点里的图片/视频，🗑 删除节点。</li>'+
-    '<li>图片节点与图像生成节点：双击图片可放大预览，滚轮缩放、按住拖动平移，Esc 关闭；节点左下角的放大镜按钮效果相同。</li>'+
+    '<li>图片节点与图像生成节点：双击图片可放大预览，滚轮缩放、按住拖动平移，Esc 或点击图片外关闭；节点右下角的放大镜按钮效果相同。</li>'+
+    '<li>图片节点悬停后顶部出现工具条：<b>高清</b>（新建一个 AI 高清修复节点）、<b>多角度</b>（自定义/鱼眼/倾斜/俯拍/仰拍/全景/背面，可调水平环绕、垂直俯仰、景别并生成）、<b>宫格</b>（4/9/16/25 宫格或 1×1~5×5 自定义切分）、<b>全景</b>（生成或预览 720°/360°）、<b>标注</b>（手绘后保存为节点）、<b>下载</b>、<b>预览</b>。</li>'+
     '<li>滚轮上下平移，<kbd>Ctrl</kbd> + 滚轮缩放，<kbd>Shift</kbd> + 滚轮横向平移。</li>'+
     '<li>双击一条连线可直接删除；按住 <kbd>Y</kbd> 鼠标变成剪刀，按住左键划过连线可批量切断，松开结束。</li>'+
     '<li>按 <kbd>J</kbd> 进入连线模式：在节点任意位置按下并拖到目标节点即可连线；框选多个节点后，从其中任意一个拖出会把这些节点一起连到目标。</li></ul>'+
@@ -7034,7 +7413,7 @@ updateCanvasLabel();
    并给出自描述清单便于 Agent 发现能力。所有写操作都经过 checkpoint()，
    外部改动同样可以 Ctrl+Z 撤销；每次写入会派发 infinitecanvas:change 事件。
    ========================================================================= */
-var canvasApiVersion="1.4.1";
+var canvasApiVersion="1.4.2";
 function canvasNodeSummary(n){
   return {id:n.id,type:n.type,title:n.title||"",x:Math.round(n.x),y:Math.round(n.y),w:Math.round(n.w||0),h:Math.round(n.h||0),status:n.status||"idle",provider:n.provider||"",model:n.model||""};
 }

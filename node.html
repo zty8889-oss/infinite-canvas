@@ -182,21 +182,22 @@
   .nd.upload-node .prov{display:none}
   body.canvas-light .nd .hd .hd-res{color:#7c8590}
 
-  /* ---- 图片节点工具条（紧贴标题栏的第二行） ---- */
-  .img-tools{display:flex;align-items:center;gap:5px;flex:0 0 auto;height:27px;padding:0 7px;
-    background:#121317;border-bottom:1px solid #26282e;overflow:hidden}
-  .img-tools .img-tool{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 8px;border:0;border-radius:6px;
+  /* ---- 图片节点工具条（选中后浮现在标题栏上方） ---- */
+  .img-tools{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:8;display:none;align-items:center;gap:4px;
+    height:30px;padding:0 6px;border-radius:9px;background:rgba(20,22,27,.95);border:1px solid #34363c;
+    box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:hidden}
+  .nd.selected .img-tools{display:flex}
+  .img-tools .img-tool{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:0;border-radius:6px;
     background:transparent;color:#d7dbe2;font-size:12px;cursor:pointer;white-space:nowrap}
-  .img-tools .img-tool:hover{background:rgba(255,255,255,.13);color:#fff}
-  .img-tools .img-tool:active{background:rgba(255,255,255,.2)}
+  .img-tools .img-tool:hover{background:rgba(255,255,255,.14);color:#fff}
+  .img-tools .img-tool:active{background:rgba(255,255,255,.22)}
   .img-tools .img-tool i{font-style:normal;font-size:12px;color:#8fe9ff}
   .img-tools .img-tools-spacer{flex:1}
-  body.canvas-light .img-tools{background:#e9eef4;border-bottom-color:#dbe0e6}
+  body.canvas-light .img-tools{background:rgba(255,255,255,.97);border-color:#d7dce3;box-shadow:0 10px 26px rgba(15,23,42,.16)}
   body.canvas-light .img-tools .img-tool{color:#3d454f}
   body.canvas-light .img-tools .img-tool:hover{background:rgba(15,23,42,.08);color:#1f242b}
   body.canvas-light .img-tools .img-tool i{color:#1a7f9c}
-  .nd.has-tools .port{top:calc(58px + (100% - 58px)/2)}
-  .nd.collapsed .img-tools{display:none}
+  .nd.collapsed .img-tools{display:none!important}
   .img-tool-menu{position:fixed;z-index:160;min-width:160px;padding:6px;border-radius:10px;background:#17181c;
     border:1px solid #34363c;box-shadow:0 18px 44px rgba(0,0,0,.6)}
   .img-tool-menu button{display:block;width:100%;height:30px;padding:0 10px;border:0;border-radius:7px;background:transparent;
@@ -2357,7 +2358,7 @@ function focusNodeForEditing(n){
    4) 渲染：分组框 / 节点 / 连线
    ========================================================================= */
 function nodeById(i){for(var k=0;k<state.nodes.length;k++)if(state.nodes[k].id===i)return state.nodes[k];return null;}
-var IMG_TOOLS_HEIGHT=27;
+var IMG_TOOLS_HEIGHT=0;
 function nodeHasImageTools(n){
   var output=n&&n.output;if(!output)return false;
   if(Array.isArray(output.images)&&output.images.length)return true;
@@ -2565,6 +2566,21 @@ function startImageHd(node){
 function closeImageToolMenus(){
   document.querySelectorAll(".img-tool-menu").forEach(function(menu){menu.remove();});
 }
+function toggleImageToolMenu(kind,node){
+  var existing=document.querySelector(".img-tool-menu");
+  if(existing&&existing.dataset.kind===kind&&existing.dataset.node===node.id){
+    existing.remove();
+    return null;
+  }
+  closeImageToolMenus();
+  var menu=el("div","img-tool-menu");
+  menu.dataset.kind=kind;menu.dataset.node=node.id;
+  return menu;
+}
+document.addEventListener("pointerdown",function(event){
+  if(event.target.closest&&event.target.closest(".img-tool-menu,.img-tool"))return;
+  closeImageToolMenus();
+},true);
 function positionImageToolMenu(menu,anchor){
   document.body.appendChild(menu);
   var rect=anchor.getBoundingClientRect(),box=menu.getBoundingClientRect();
@@ -2572,8 +2588,8 @@ function positionImageToolMenu(menu,anchor){
   menu.style.top=Math.max(8,Math.min(innerHeight-box.height-8,rect.bottom+6))+"px";
 }
 function openGridMenu(anchor,node){
-  closeImageToolMenus();
-  var menu=el("div","img-tool-menu");
+  var menu=toggleImageToolMenu("grid",node);
+  if(!menu)return;
   [[2,2,"4 宫格（2×2）"],[3,3,"9 宫格（3×3）"],[4,4,"16 宫格（4×4）"],[5,5,"25 宫格（5×5）"]].forEach(function(item){
     var button=el("button");button.type="button";button.textContent=item[2];
     button.addEventListener("click",function(){menu.remove();splitImageToGrid(node,item[0],item[1]);});
@@ -2627,8 +2643,8 @@ function generatePanorama(node,degrees){
   });
 }
 function openPanoramaMenu(anchor,node){
-  closeImageToolMenus();
-  var menu=el("div","img-tool-menu");
+  var menu=toggleImageToolMenu("panorama",node);
+  if(!menu)return;
   [["生成 720° 全景图",function(){generatePanorama(node,720);}],
    ["生成 360° 环绕图",function(){generatePanorama(node,360);}],
    ["预览 720° 全景图",function(){var url=nodeImageUrl(node);if(url)openImagePreview([{url:url,title:"720° 全景预览"}],0);}],
@@ -4738,7 +4754,7 @@ function fitNodeToMedia(n){
   if(kind!=="image"&&kind!=="video")return;
   var url=safeMediaUrl(mediaDataUrl(n.output));
   if(!url)return;
-  n.fitKey=url;n.aspectPending=true;
+  n.fitKey=url+"@"+IMG_TOOLS_HEIGHT;n.aspectPending=true;
   mediaSizeOf(n,url).then(function(size){
     if(!size){n.aspectPending=false;return;}
     if(applyMediaFit(n,size)){refresh(n);saveSoon();}
@@ -4751,7 +4767,7 @@ function ensureNodeMediaFit(n){
   if(kind!=="image"&&kind!=="video")return;
   var url=safeMediaUrl(mediaDataUrl(n.output));
   if(!url)return;
-  if(n.fitKey===url)return;
+  if(n.fitKey===url+"@"+IMG_TOOLS_HEIGHT)return;
   fitNodeToMedia(n);
 }
 function pickFromAssetLibrary(n){
@@ -6217,7 +6233,7 @@ loadPresetStore();
 /* =========================================================================
    11.6) 画布列表 / 设置 / 帮助（v4.5）
    ========================================================================= */
-var APP_VERSION="1.4.3";
+var APP_VERSION="1.4.4";
 var CANVAS_LIST_KEY="ic-canvases-v1";
 var canvasBook={current:"",items:[]};
 var canvasDiskTimer=0;
@@ -7209,7 +7225,7 @@ function openHelp(){
     '<li>从节点右侧圆点拖出连线，松手落在目标节点任意位置即可连接；落在空白处会弹出节点菜单并自动连线。</li>'+
     '<li>选中节点后下方出现编辑器，可填写提示词与参数；节点标题栏的 ↻ 用来刷新节点里的图片/视频，🗑 删除节点。</li>'+
     '<li>图片节点与图像生成节点：双击图片可放大预览，滚轮缩放、按住拖动平移，Esc 或点击图片外关闭。</li>'+
-    '<li>图片节点的工具条固定在标题栏下方：<b>高清</b>（新建一个 AI 高清修复节点）、<b>多角度</b>（自定义/鱼眼/倾斜/俯拍/仰拍/全景/背面，可调水平环绕、垂直俯仰、景别并生成）、<b>宫格</b>（4/9/16/25 宫格或 1×1~5×5 自定义切分）、<b>全景</b>（生成或预览 720°/360°）、<b>标注</b>（手绘后保存为节点）、<b>下载</b>、<b>预览</b>。</li>'+
+    '<li>选中图片节点后，标题栏上方会出现工具条（未选中时隐藏）：<b>高清</b>（新建一个 AI 高清修复节点）、<b>多角度</b>（自定义/鱼眼/倾斜/俯拍/仰拍/全景/背面，可调水平环绕、垂直俯仰、景别并生成）、<b>宫格</b>（4/9/16/25 宫格或 1×1~5×5 自定义切分）、<b>全景</b>（生成或预览 720°/360°）、<b>标注</b>（手绘后保存为节点）、<b>下载</b>、<b>预览</b>。</li>'+
     '<li>滚轮上下平移，<kbd>Ctrl</kbd> + 滚轮缩放，<kbd>Shift</kbd> + 滚轮横向平移。</li>'+
     '<li>双击一条连线可直接删除；按住 <kbd>Y</kbd> 鼠标变成剪刀，按住左键划过连线可批量切断，松开结束。</li>'+
     '<li>按 <kbd>J</kbd> 进入连线模式：在节点任意位置按下并拖到目标节点即可连线；框选多个节点后，从其中任意一个拖出会把这些节点一起连到目标。</li></ul>'+
@@ -7421,7 +7437,7 @@ updateCanvasLabel();
    并给出自描述清单便于 Agent 发现能力。所有写操作都经过 checkpoint()，
    外部改动同样可以 Ctrl+Z 撤销；每次写入会派发 infinitecanvas:change 事件。
    ========================================================================= */
-var canvasApiVersion="1.4.3";
+var canvasApiVersion="1.4.4";
 function canvasNodeSummary(n){
   return {id:n.id,type:n.type,title:n.title||"",x:Math.round(n.x),y:Math.round(n.y),w:Math.round(n.w||0),h:Math.round(n.h||0),status:n.status||"idle",provider:n.provider||"",model:n.model||""};
 }

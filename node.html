@@ -3375,6 +3375,27 @@ function refreshPreview(n){
   var target=box.querySelector(".sum")||box.querySelector(".media-copy");
   if(target)target.textContent=summary(n);
 }
+function attachVideoHoverPlay(video){
+  if(!video)return;
+  function playHover(){
+    try{if(video.currentTime>0.05)video.currentTime=0;}catch(_){}
+    var attempt=video.play();
+    if(attempt&&attempt.catch){
+      attempt.catch(function(){
+        video.muted=true;
+        var retry=video.play();
+        if(retry&&retry.catch)retry.catch(function(){});
+      });
+    }
+  }
+  function resetVideo(){
+    try{video.pause();video.currentTime=0;}catch(_){}
+  }
+  video.addEventListener("mouseenter",playHover);
+  video.addEventListener("mouseleave",resetVideo);
+  video.addEventListener("ended",resetVideo);
+  video.addEventListener("dragstart",function(event){event.preventDefault();});
+}
 function renderResult(box,n){
   box.innerHTML="";var o=n.output;if(!o)return;
   if(n.type==="upload"&&(o.kind==="image"||o.kind==="video")){
@@ -3414,8 +3435,8 @@ function renderResult(box,n){
   }
   else if(o.kind==="video"){
     var videos=Array.isArray(o.videos)?o.videos.filter(function(item){return item&&item.url;}):[];
-    if(videos.length){var grid=el("div","video-result-grid");videos.forEach(function(item,i){var wrap=el("div","video-result-item"),v=el("video");v.src=item.url;v.controls=true;v.preload="metadata";wrap.appendChild(v);if(videos.length>1){var label=el("span");label.textContent="视频 "+(i+1);wrap.appendChild(label);}grid.appendChild(wrap);});box.appendChild(grid);}
-    else if(o.url){var v=el("video");v.src=o.url;v.controls=true;box.appendChild(v);}
+    if(videos.length){var grid=el("div","video-result-grid");videos.forEach(function(item,i){var wrap=el("div","video-result-item"),v=el("video");v.src=item.url;v.controls=true;v.preload="metadata";attachVideoHoverPlay(v);wrap.appendChild(v);if(videos.length>1){var label=el("span");label.textContent="视频 "+(i+1);wrap.appendChild(label);}grid.appendChild(wrap);});box.appendChild(grid);}
+    else if(o.url){var v=el("video");v.src=o.url;v.controls=true;v.preload="metadata";attachVideoHoverPlay(v);box.appendChild(v);ensureNodeMediaFit(n);}
     else{var d=el("div","txtout");d.textContent=o.note||"视频待生成";box.appendChild(d);}
   } else if(o.kind==="audio"){
     var audioUrl=o.url||(o.b64&&/^data:audio\//i.test(o.b64)?o.b64:"");
@@ -3577,7 +3598,12 @@ function onNodeDown(e){
     try{safeCapture(vp,e.pointerId);}catch(_){}
     return;
   }
-  if(e.target.closest(".run,.del,.col,.addchild,.res video,.res audio"))return;
+  if(e.target.closest(".run,.del,.col,.addchild,.res audio"))return;
+  var videoEl=e.target.closest(".res video,.video-result-item video");
+  if(videoEl){
+    var videoRect=videoEl.getBoundingClientRect();
+    if(e.clientY>videoRect.bottom-48)return;
+  }
   if(connectMode){e.stopPropagation();finishConnect(n.id);return;}
   e.stopPropagation();
   if(e.shiftKey){var next=selectedIds.slice(),at=next.indexOf(n.id);if(at>=0)next.splice(at,1);else next.push(n.id);selectMultiple(next);return;}
@@ -4732,12 +4758,15 @@ function mediaSizeOf(n,url){
 function applyMediaFit(n,size){
   if(!n||!size||!size.w||!size.h)return false;
   var kind=(n.output||{}).kind;
-  var maxWidth=kind==="video"?420:620,maxHeight=kind==="video"?340:460;
+  var isUpload=n.type==="upload";
+  var maxWidth=kind==="video"?(isUpload?620:420):620;
+  var maxHeight=kind==="video"?(isUpload?460:340):460;
+  var footerHeight=(kind==="video"&&!isUpload)?45:0;
   var ratio=size.w/size.h;
   var frameWidth=maxWidth,frameHeight=Math.round(maxWidth/ratio);
   if(frameHeight>maxHeight){frameHeight=maxHeight;frameWidth=Math.round(maxHeight*ratio);}
   var targetWidth=Math.max(160,frameWidth);
-  var targetHeight=nodeFrameTop(n)+frameHeight+(kind==="video"?45:0);
+  var targetHeight=nodeFrameTop(n)+frameHeight+footerHeight;
   n.mediaSize={w:size.w,h:size.h};
   var changed=Math.abs((n.w||0)-targetWidth)>1||Math.abs((n.h||0)-targetHeight)>1;
   n.w=targetWidth;n.h=targetHeight;
@@ -6233,7 +6262,7 @@ loadPresetStore();
 /* =========================================================================
    11.6) 画布列表 / 设置 / 帮助（v4.5）
    ========================================================================= */
-var APP_VERSION="1.4.4";
+var APP_VERSION="1.4.5";
 var CANVAS_LIST_KEY="ic-canvases-v1";
 var canvasBook={current:"",items:[]};
 var canvasDiskTimer=0;
@@ -7225,6 +7254,7 @@ function openHelp(){
     '<li>从节点右侧圆点拖出连线，松手落在目标节点任意位置即可连接；落在空白处会弹出节点菜单并自动连线。</li>'+
     '<li>选中节点后下方出现编辑器，可填写提示词与参数；节点标题栏的 ↻ 用来刷新节点里的图片/视频，🗑 删除节点。</li>'+
     '<li>图片节点与图像生成节点：双击图片可放大预览，滚轮缩放、按住拖动平移，Esc 或点击图片外关闭。</li>'+
+    '<li>视频节点：鼠标移到视频上会自动播放，移出或播放结束自动回到 0 秒；按住视频上半部分可直接拖动节点（底部播放控制条仍可正常操作）；节点尺寸按视频原始比例自动匹配。</li>'+
     '<li>选中图片节点后，标题栏上方会出现工具条（未选中时隐藏）：<b>高清</b>（新建一个 AI 高清修复节点）、<b>多角度</b>（自定义/鱼眼/倾斜/俯拍/仰拍/全景/背面，可调水平环绕、垂直俯仰、景别并生成）、<b>宫格</b>（4/9/16/25 宫格或 1×1~5×5 自定义切分）、<b>全景</b>（生成或预览 720°/360°）、<b>标注</b>（手绘后保存为节点）、<b>下载</b>、<b>预览</b>。</li>'+
     '<li>滚轮上下平移，<kbd>Ctrl</kbd> + 滚轮缩放，<kbd>Shift</kbd> + 滚轮横向平移。</li>'+
     '<li>双击一条连线可直接删除；按住 <kbd>Y</kbd> 鼠标变成剪刀，按住左键划过连线可批量切断，松开结束。</li>'+
@@ -7437,7 +7467,7 @@ updateCanvasLabel();
    并给出自描述清单便于 Agent 发现能力。所有写操作都经过 checkpoint()，
    外部改动同样可以 Ctrl+Z 撤销；每次写入会派发 infinitecanvas:change 事件。
    ========================================================================= */
-var canvasApiVersion="1.4.4";
+var canvasApiVersion="1.4.5";
 function canvasNodeSummary(n){
   return {id:n.id,type:n.type,title:n.title||"",x:Math.round(n.x),y:Math.round(n.y),w:Math.round(n.w||0),h:Math.round(n.h||0),status:n.status||"idle",provider:n.provider||"",model:n.model||""};
 }

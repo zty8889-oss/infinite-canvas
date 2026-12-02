@@ -183,20 +183,22 @@
   body.canvas-light .nd .hd .hd-res{color:#7c8590}
 
   /* ---- 图片节点工具条（选中后浮现在标题栏上方） ---- */
-  .img-tools{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:8;display:none;align-items:center;gap:4px;
-    height:30px;padding:0 6px;border-radius:9px;background:rgba(20,22,27,.95);border:1px solid #34363c;
-    box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:hidden}
+  .img-tools{position:absolute;left:0;right:auto;bottom:calc(100% + 8px);z-index:8;display:none;align-items:center;gap:2px;
+    width:max-content;max-width:min(92vw,620px);height:38px;padding:0 8px;border-radius:11px;background:rgba(20,22,27,.96);
+    border:1px solid #3a3d45;box-shadow:0 12px 30px rgba(0,0,0,.5)}
   .nd.selected .img-tools{display:flex}
-  .img-tools .img-tool{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:0;border-radius:6px;
-    background:transparent;color:#d7dbe2;font-size:12px;cursor:pointer;white-space:nowrap}
-  .img-tools .img-tool:hover{background:rgba(255,255,255,.14);color:#fff}
-  .img-tools .img-tool:active{background:rgba(255,255,255,.22)}
-  .img-tools .img-tool i{font-style:normal;font-size:12px;color:#8fe9ff}
+  .img-tools .img-tool{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:8px;
+    background:transparent;color:#e6e8ec;font-size:13.5px;font-weight:500;letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+  .img-tools .img-tool:hover{background:rgba(255,255,255,.15);color:#fff}
+  .img-tools .img-tool:active{background:rgba(255,255,255,.24)}
+  .img-tools .img-tool i{font-style:normal;font-size:15px;line-height:1;color:#ffffff;opacity:.95}
   .img-tools .img-tools-spacer{flex:1}
-  body.canvas-light .img-tools{background:rgba(255,255,255,.97);border-color:#d7dce3;box-shadow:0 10px 26px rgba(15,23,42,.16)}
-  body.canvas-light .img-tools .img-tool{color:#3d454f}
-  body.canvas-light .img-tools .img-tool:hover{background:rgba(15,23,42,.08);color:#1f242b}
-  body.canvas-light .img-tools .img-tool i{color:#1a7f9c}
+  .img-tools .img-tools-sep{flex:0 0 auto;width:1px;height:18px;margin:0 5px;background:rgba(255,255,255,.18)}
+  body.canvas-light .img-tools{background:rgba(255,255,255,.97);border-color:#d7dce3;box-shadow:0 12px 30px rgba(15,23,42,.18)}
+  body.canvas-light .img-tools .img-tool{color:#2f3742}
+  body.canvas-light .img-tools .img-tool:hover{background:rgba(15,23,42,.08);color:#111820}
+  body.canvas-light .img-tools .img-tool i{color:#1f242b}
+  body.canvas-light .img-tools .img-tools-sep{background:rgba(15,23,42,.18)}
   .nd.collapsed .img-tools{display:none!important}
   .img-tool-menu{position:fixed;z-index:160;min-width:160px;padding:6px;border-radius:10px;background:#17181c;
     border:1px solid #34363c;box-shadow:0 18px 44px rgba(0,0,0,.6)}
@@ -3254,6 +3256,7 @@ function nodeEl(n){
     addImageTool("多角度","◈","多角度编辑器",function(){openAngleEditor(n);});
     addImageTool("宫格","▦","宫格切分",function(button){openGridMenu(button,n);});
     addImageTool("全景","◐","全景图",function(button){openPanoramaMenu(button,n);});
+    tools.appendChild(el("span","img-tools-sep"));
     tools.appendChild(el("span","img-tools-spacer"));
     addImageTool("标注","✎","在图片上标注",function(){openImageAnnotator(n);});
     addImageTool("下载","⤓","下载图片",function(){downloadNodeImage(n);});
@@ -6262,7 +6265,7 @@ loadPresetStore();
 /* =========================================================================
    11.6) 画布列表 / 设置 / 帮助（v4.5）
    ========================================================================= */
-var APP_VERSION="1.4.5";
+var APP_VERSION="1.4.6";
 var CANVAS_LIST_KEY="ic-canvases-v1";
 var canvasBook={current:"",items:[]};
 var canvasDiskTimer=0;
@@ -7467,7 +7470,7 @@ updateCanvasLabel();
    并给出自描述清单便于 Agent 发现能力。所有写操作都经过 checkpoint()，
    外部改动同样可以 Ctrl+Z 撤销；每次写入会派发 infinitecanvas:change 事件。
    ========================================================================= */
-var canvasApiVersion="1.4.5";
+var canvasApiVersion="1.4.6";
 function canvasNodeSummary(n){
   return {id:n.id,type:n.type,title:n.title||"",x:Math.round(n.x),y:Math.round(n.y),w:Math.round(n.w||0),h:Math.round(n.h||0),status:n.status||"idle",provider:n.provider||"",model:n.model||""};
 }

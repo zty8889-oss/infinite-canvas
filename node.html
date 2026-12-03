@@ -645,6 +645,7 @@
     border-radius:6px;background:rgba(10,11,14,.76);color:#d8d9dc;font-size:10px}
   .nd.image-node .ft{display:none}
   .nd.upload-node .ft{display:none}
+  .nd.video-node .ft{display:none}
   .nd .image-result-grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
     overflow:auto;padding:7px;align-content:start}
   .nd .image-result-item{position:relative;min-width:0;aspect-ratio:var(--media-aspect,16/9);overflow:hidden;border:1px solid #303238;border-radius:7px;background:#0b0c0f}
@@ -2379,7 +2380,7 @@ function applyMediaAspect(n){
   var aspect=rw/rh,maxEdge=mediaKind==="image"?620:420,frameW,frameH;
   if(aspect>=1){frameW=maxEdge;frameH=Math.round(maxEdge/aspect);}
   else{frameW=Math.round(maxEdge*aspect);frameH=maxEdge;}
-  n.w=frameW;n.h=nodeFrameTop(n)+frameH+(mediaKind==="video"?45:0);
+  n.w=frameW;n.h=nodeFrameTop(n)+frameH;
 }
 function groups(){return state.nodes.filter(function(n){return n.type==="group";});}
 function childrenOf(g){return state.nodes.filter(function(o){return o.type!=="group"&&o.id!==g.id&&
@@ -3201,7 +3202,7 @@ function primaryFieldFor(n){
 function promptGlyph(kind){return kind==="video"?"▶":kind==="audio"?"≋":kind==="image"?"✦":"¶";}
 function nodeEl(n){
   var dt=NODETYPES[n.type]||{label:n.type,icon:"⬛",color:"#64748b",kind:"any"};
-  var c=el("div","nd"+(n.type==="image"?" image-node":"")+(n.type==="upload"?" upload-node":"")+(nodeHasImageTools(n)?" has-tools":"")+(n.collapsed?" collapsed":"")+(n.params&&n.params._marked?" marked":"")+(n.status==="running"?" running":"")+(selectedIds.indexOf(n.id)>=0?" multi-selected":""));c.dataset.id=n.id;
+  var c=el("div","nd"+(n.type==="image"?" image-node":"")+(n.type==="upload"?" upload-node":"")+(n.type==="video"?" video-node":"")+(nodeHasImageTools(n)?" has-tools":"")+(n.collapsed?" collapsed":"")+(n.params&&n.params._marked?" marked":"")+(n.status==="running"?" running":"")+(selectedIds.indexOf(n.id)>=0?" multi-selected":""));c.dataset.id=n.id;
   c.style.left=n.x+"px";c.style.top=n.y+"px";
   c.style.width=(n.w||280)+"px";c.style.height=(n.h||300)+"px";
   var hd=el("div","hd");
@@ -3267,8 +3268,8 @@ function nodeEl(n){
   }else{
     var empty=el("div","preview-empty");
     var reference=n.type==="video"&&n.params&&n.params.sourceImage?n.params.sourceImage:n.type==="image"&&n.params&&n.params.sourceImage?n.params.sourceImage:"";
-    if(reference){if(n.type==="image")empty.classList.add("has-reference");var source=el("img",n.type==="image"?"image-reference-preview":"video-source");source.src=reference;source.alt=n.type==="image"?"图生图参考图片":"视频首帧参考";empty.appendChild(source);
-      if(n.type==="image"){var referenceTag=el("span","image-reference-tag");referenceTag.textContent="参考图片 · 尚未生成";referenceTag.title="这只是参考图，运行该节点生成结果后，下游才会使用生成结果";empty.appendChild(referenceTag);}}
+    if(reference&&n.type==="image"){empty.classList.add("has-reference");var source=el("img","image-reference-preview");source.src=reference;source.alt="图生图参考图片";empty.appendChild(source);
+      var referenceTag=el("span","image-reference-tag");referenceTag.textContent="参考图片 · 尚未生成";referenceTag.title="这只是参考图，运行该节点生成结果后，下游才会使用生成结果";empty.appendChild(referenceTag);}
     var glyph=el("span","media-glyph");glyph.textContent=promptGlyph(dt.kind);
     var label=el("span","media-label");label.textContent=dt.label||"节点";
     var copy=el("span","media-copy");copy.textContent=summary(n)||"在下方描述内容后开始生成";
@@ -3445,7 +3446,7 @@ function renderResult(box,n){
     var audioUrl=o.url||(o.b64&&/^data:audio\//i.test(o.b64)?o.b64:"");
     if(audioUrl){var au=el("audio");au.src=audioUrl;au.controls=true;au.preload="metadata";box.appendChild(au);}
   } else if(o.text){var t=el("div","txtout");t.textContent=o.text;box.appendChild(t);}
-  if(o.note&&n.type!=="upload"){var nn=el("div");nn.style.cssText="font-size:10px;color:#94a3b8;margin-top:4px";nn.textContent=o.note;box.appendChild(nn);}
+  if(o.note&&n.type!=="upload"&&n.type!=="video"){var nn=el("div");nn.style.cssText="font-size:10px;color:#94a3b8;margin-top:4px";nn.textContent=o.note;box.appendChild(nn);}
 }
 function providerLabel(n){
   var kind=(NODETYPES[n.type]||{}).kind;
@@ -4764,7 +4765,7 @@ function applyMediaFit(n,size){
   var isUpload=n.type==="upload";
   var maxWidth=kind==="video"?(isUpload?620:420):620;
   var maxHeight=kind==="video"?(isUpload?460:340):460;
-  var footerHeight=(kind==="video"&&!isUpload)?45:0;
+  var footerHeight=0;
   var ratio=size.w/size.h;
   var frameWidth=maxWidth,frameHeight=Math.round(maxWidth/ratio);
   if(frameHeight>maxHeight){frameHeight=maxHeight;frameWidth=Math.round(maxHeight*ratio);}
@@ -6265,7 +6266,7 @@ loadPresetStore();
 /* =========================================================================
    11.6) 画布列表 / 设置 / 帮助（v4.5）
    ========================================================================= */
-var APP_VERSION="1.4.6";
+var APP_VERSION="1.4.7";
 var CANVAS_LIST_KEY="ic-canvases-v1";
 var canvasBook={current:"",items:[]};
 var canvasDiskTimer=0;
@@ -7258,6 +7259,7 @@ function openHelp(){
     '<li>选中节点后下方出现编辑器，可填写提示词与参数；节点标题栏的 ↻ 用来刷新节点里的图片/视频，🗑 删除节点。</li>'+
     '<li>图片节点与图像生成节点：双击图片可放大预览，滚轮缩放、按住拖动平移，Esc 或点击图片外关闭。</li>'+
     '<li>视频节点：鼠标移到视频上会自动播放，移出或播放结束自动回到 0 秒；按住视频上半部分可直接拖动节点（底部播放控制条仍可正常操作）；节点尺寸按视频原始比例自动匹配。</li>'+
+    '<li>图生视频节点为简洁样式：不显示底部运行按钮、首帧参考缩略图和生成备注，选中节点后在下方面板里运行；生成后视频与节点框完整重合无黑边。</li>'+
     '<li>选中图片节点后，标题栏上方会出现工具条（未选中时隐藏）：<b>高清</b>（新建一个 AI 高清修复节点）、<b>多角度</b>（自定义/鱼眼/倾斜/俯拍/仰拍/全景/背面，可调水平环绕、垂直俯仰、景别并生成）、<b>宫格</b>（4/9/16/25 宫格或 1×1~5×5 自定义切分）、<b>全景</b>（生成或预览 720°/360°）、<b>标注</b>（手绘后保存为节点）、<b>下载</b>、<b>预览</b>。</li>'+
     '<li>滚轮上下平移，<kbd>Ctrl</kbd> + 滚轮缩放，<kbd>Shift</kbd> + 滚轮横向平移。</li>'+
     '<li>双击一条连线可直接删除；按住 <kbd>Y</kbd> 鼠标变成剪刀，按住左键划过连线可批量切断，松开结束。</li>'+
@@ -7470,7 +7472,7 @@ updateCanvasLabel();
    并给出自描述清单便于 Agent 发现能力。所有写操作都经过 checkpoint()，
    外部改动同样可以 Ctrl+Z 撤销；每次写入会派发 infinitecanvas:change 事件。
    ========================================================================= */
-var canvasApiVersion="1.4.6";
+var canvasApiVersion="1.4.7";
 function canvasNodeSummary(n){
   return {id:n.id,type:n.type,title:n.title||"",x:Math.round(n.x),y:Math.round(n.y),w:Math.round(n.w||0),h:Math.round(n.h||0),status:n.status||"idle",provider:n.provider||"",model:n.model||""};
 }
